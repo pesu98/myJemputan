@@ -18,13 +18,22 @@
     <meta property="og:image:alt" content="Kad jemputan Malam Sanjungan Budi, Sejambak Bakti">
 @endsection
 @section('body')
-<header class="brandbar">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-        <a class="wordmark" href="#kad"><img src="{{ asset('mbip.png') }}" width="33" height="32" alt="">myJemputan <strong>MBIP</strong></a>
-        <a class="btn btn-sm btn-outline-success" href="{{ $share }}" rel="noreferrer">Kongsi WhatsApp</a>
-    </div>
-</header>
-<main id="kad">
+<script src="{{ asset('invitation.js') }}" defer></script>
+@if(! $errors->any() && ! session('notice'))
+    <dialog id="envelope" aria-labelledby="envelope-title">
+        <div class="stationery">
+            <p class="issuer">Majlis Bandaraya Iskandar Puteri</p>
+            <p id="envelope-title">Malam Sanjungan Budi,<br><em>Sejambak Bakti</em></p>
+            <div class="sealed-letter" aria-hidden="true">
+                <div class="envelope-flap"></div>
+                <img src="{{ asset('mbip.png') }}" alt="" width="60" height="57">
+            </div>
+            <p class="recipient"><span>Khas buat warga</span>{{ $department->name }}</p>
+            <form method="dialog"><button class="open-invite" autofocus>Buka jemputan <span aria-hidden="true">&#8599;</span></button></form>
+        </div>
+    </dialog>
+@endif
+<main id="kad" class="invitation-page" tabindex="-1">
     <section class="cover">
         <div class="cover-inner text-center">
             <img class="crest" src="{{ asset('mbip.png') }}" width="80" height="76" alt="Jata Majlis Bandaraya Iskandar Puteri">
@@ -39,7 +48,15 @@
     </section>
 
     <div class="container event-content py-4 py-md-5">
-        <div class="event-facts">
+        <div class="countdown" id="countdown" data-start="{{ config('invitation.starts_at') }}" hidden>
+            <p class="eyebrow">Menjelang majlis</p>
+            <div class="countdown-units" role="timer" aria-live="off">
+                @foreach(['Hari', 'Jam', 'Minit', 'Saat'] as $unit)
+                    <div><strong data-unit>00</strong><span>{{ $unit }}</span></div>
+                @endforeach
+            </div>
+        </div>
+        <div class="event-facts" id="lokasi">
             <div><span class="eyebrow">Tema pakaian</span><strong>{{ config('invitation.theme') }}</strong></div>
             <div><span class="eyebrow">Kuota jabatan</span><strong>{{ $department->quota }} orang</strong></div>
             <a href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode(config('invitation.venue')) }}" rel="noreferrer">Lihat lokasi ↗</a>
@@ -83,4 +100,10 @@
         <p class="text-center small mt-4 mb-0">Majlis Bandaraya Iskandar Puteri</p>
     </div>
 </main>
+<nav class="invite-dock" aria-label="Pintasan jemputan">
+    <a href="#kad">Kad</a>
+    <a href="#lokasi">Lokasi</a>
+    <a href="#rsvp">RSVP</a>
+    <a href="{{ $share }}" rel="noreferrer">WhatsApp &#8599;</a>
+</nav>
 @endsection
