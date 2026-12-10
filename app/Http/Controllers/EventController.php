@@ -13,9 +13,19 @@ class EventController extends Controller
 {
     private const NUMBER = ['required', 'string', 'max:32', 'regex:/^[A-Za-z0-9-]+$/D'];
 
+    private function vipGuest(string $token): object
+    {
+        $column = strlen($token) === 16 ? 'short_code' : 'token';
+
+        return DB::table('vip_guests')->where($column, $token)->firstOrFail();
+    }
+
     public function show(?string $token = null)
     {
-        $vip = $token ? DB::table('vip_guests')->where('token', $token)->firstOrFail() : null;
+        $vip = $token !== null ? $this->vipGuest($token) : null;
+        if ($vip && $token !== $vip->short_code) {
+            return to_route('vip', $vip->short_code)->header('Referrer-Policy', 'no-referrer');
+        }
 
         return response()->view('invitation', compact('vip'))->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
     }
@@ -34,10 +44,10 @@ class EventController extends Controller
         $answer = $request->validate(['attendance' => 'required|in:yes,no'])['attendance'];
         $duplicate = 'Maklum balas telah direkodkan. Untuk pindaan, hubungi Encik Ahmad Zakwan bin Abdul Hamid di talian 011-62100025.';
         if ($token) {
-            $guest = DB::table('vip_guests')->where('token', $token)->firstOrFail();
+            $guest = $this->vipGuest($token);
             $saved = DB::table('vip_guests')->where('id', $guest->id)->whereNull('attendance')
                 ->update(['attendance' => $answer, 'responded_at' => now()]);
-            $url = route('vip', $token);
+            $url = route('vip', $guest->short_code);
         } else {
             $number = strtoupper($request->validate(['staff_no' => self::NUMBER])['staff_no']);
             $staff = $directory->employee($number);

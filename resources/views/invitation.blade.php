@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title', config('invitation.title').' | myJemputan MBIP')
 @php
-    $url = $vip ? route('vip', $vip->token) : route('shared');
+    $url = $vip ? route('vip', $vip->short_code) : route('shared');
     $description = 'Jemputan MBIP · 15 Disember 2026 · 7.30 malam · '.config('invitation.venue');
     $share = 'https://wa.me/?text='.rawurlencode(config('invitation.title')."\n".$description."\n".$url);
     $closed = now()->greaterThanOrEqualTo(config('invitation.starts_at'));

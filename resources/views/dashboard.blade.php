@@ -35,7 +35,7 @@
 
     @if($admin)
     <details class="panel mb-4"><summary>Kad jemputan VIP</summary>
-        <ul class="mt-3">@foreach($vips as $vip)<li class="mb-2"><a href="{{ route('vip', $vip->token) }}">{{ $vip->name }}</a> · {{ match($vip->attendance) { 'yes' => 'Hadir', 'no' => 'Tidak Hadir', default => 'Belum menjawab' } }} <form method="post" action="{{ route('vip.update', $vip->id) }}" class="d-inline">@csrf
+        <ul class="mt-3">@foreach($vips as $vip)<li class="mb-2"><a href="{{ route('vip', $vip->short_code) }}">{{ $vip->name }}</a> · {{ match($vip->attendance) { 'yes' => 'Hadir', 'no' => 'Tidak Hadir', default => 'Belum menjawab' } }} <form method="post" action="{{ route('vip.update', $vip->id) }}" class="d-inline">@csrf
             <select name="attendance" aria-label="Pinda RSVP {{ $vip->name }}"><option value="" disabled @selected(!$vip->attendance)>Pilih respons</option><option value="yes" @selected($vip->attendance === 'yes')>Hadir</option><option value="no" @selected($vip->attendance === 'no')>Tidak Hadir</option></select>
             <button class="btn btn-sm btn-outline-success">Simpan pindaan</button></form></li>@endforeach</ul>
     </details>

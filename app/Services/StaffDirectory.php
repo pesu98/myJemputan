@@ -33,7 +33,9 @@ class StaffDirectory
         }
 
         $departments = DB::table('departments')->get()->keyBy(fn ($row) => $this->normalized($row->name));
-        foreach (['jabatan', 'bahagian', 'unit'] as $level) {
+        // Only consult the lower levels when MyStaff supplies no department.
+        $levels = filled($record['jabatan'] ?? null) ? ['jabatan'] : ['bahagian', 'unit'];
+        foreach ($levels as $level) {
             $label = $record[$level] ?? '';
             if (is_string($label) && ($department = $departments->get($this->normalized($label)))) {
                 return ['name' => trim($record['nama']), 'department' => $department->name, 'department_id' => $department->id];
@@ -46,6 +48,6 @@ class StaffDirectory
     {
         return (string) Str::of($name)->lower()->replace('&', ' dan ')
             ->replaceMatches('/^\s*(jabatan|bahagian|unit)\s+/u', '')
-            ->replaceMatches('/\s*\((osc|cob)\)/u', '')->replaceMatches('/[^a-z0-9]/', '');
+            ->replaceMatches('/\s*\((osc|one stop centre|cob|commissioner of building)\)/u', '')->replaceMatches('/[^a-z0-9]/', '');
     }
 }

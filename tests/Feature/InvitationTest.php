@@ -30,7 +30,7 @@ class InvitationTest extends TestCase
         $this->assertSame($first->all(), DB::table('departments')->pluck('token', 'name')->all());
         $this->assertSame(23, $first->count());
         $this->assertSame(168, (int) DB::table('departments')->sum('quota'));
-        $this->assertDatabaseHas('departments', ['name' => 'Teknologi Maklumat', 'quota' => 6]);
+        $this->assertDatabaseHas('departments', ['name' => 'Jabatan Teknologi Maklumat', 'quota' => 6]);
     }
 
     public function test_shared_invitation_replaces_department_links_and_rejects_unknown_tokens(): void
@@ -55,6 +55,33 @@ class InvitationTest extends TestCase
         $this->assertDatabaseHas('rsvps', ['staff_no' => 'A01', 'name' => 'Nama Rasmi', 'department_id' => 3, 'status' => 'approved']);
         $this->getJson(route('quotas'))->assertJsonFragment(['name' => 'Pejabat Timbalan Setiausaha', 'quota' => 1, 'used' => 1]);
         Http::assertSent(fn ($request) => $request->hasHeader('X-API-Key', 'unit-test'));
+    }
+
+    public function test_mystaff_department_controls_which_quota_is_used(): void
+    {
+        config(['services.mystaff.key' => 'test']);
+        $records = [
+            'TEST01' => ['jabatan' => 'JABATAN KORPORAT DAN PERHUBUNGAN AWAM', 'unit' => 'UNIT INTEGRITI'],
+            'TEST02' => ['jabatan' => 'UNIT PUSAT SEHENTI (ONE STOP CENTRE)'],
+            'TEST03' => ['jabatan' => 'UNIT PESURUHJAYA BANGUNAN (COMMISSIONER OF BUILDING)'],
+            'TEST04' => ['jabatan' => null, 'unit' => 'Pusat Sehenti (OSC)'],
+            'TEST05' => ['jabatan' => 'UNIT PEMANTAUAN PEMBANGUNAN', 'bahagian' => 'UNIT INTEGRITI'],
+        ];
+        Http::fake(function ($request) use ($records) {
+            $number = basename($request->url());
+
+            return Http::response(['data' => ['no_pekerja' => $number, 'nama' => 'Staf Ujian'] + $records[$number]]);
+        });
+        foreach (['TEST01', 'TEST02', 'TEST03', 'TEST04'] as $number) {
+            $this->post(route('shared'), ['staff_no' => $number, 'attendance' => 'yes'])->assertSessionHas('show_programme', true);
+        }
+        $this->post(route('shared'), ['staff_no' => 'TEST05', 'attendance' => 'yes'])->assertSessionHasErrors('staff_no');
+        $this->assertDatabaseCount('rsvps', 4);
+        $this->getJson(route('quotas'))
+            ->assertJsonFragment(['name' => 'Jabatan Korporat Dan Perhubungan Awam', 'quota' => 5, 'used' => 1])
+            ->assertJsonFragment(['name' => 'Unit Pusat Sehenti (One Stop Centre)', 'quota' => 4, 'used' => 2])
+            ->assertJsonFragment(['name' => 'Unit Pesuruhjaya Bangunan (Commissioner of Building)', 'quota' => 4, 'used' => 1])
+            ->assertJsonFragment(['name' => 'Unit Integriti', 'quota' => 3, 'used' => 0]);
     }
 
     public function test_pic_cannot_exceed_quota_and_released_seat_can_be_reused(): void
@@ -94,8 +121,12 @@ class InvitationTest extends TestCase
     public function test_vip_invite_and_downloadable_report(): void
     {
         $guest = DB::table('vip_guests')->first();
-        $this->get(route('vip', $guest->token))->assertSee($guest->name);
-        $this->post(route('vip', $guest->token), ['attendance' => 'yes'])->assertStatus(303);
+        $shortUrl = route('vip', $guest->short_code);
+        $this->assertMatchesRegularExpression('~/vip/[a-f0-9]{16}$~', $shortUrl);
+        $this->get(route('vip', $guest->token))->assertRedirect($shortUrl);
+        $this->get($shortUrl)->assertOk()->assertSee($guest->name)->assertSee($shortUrl)->assertDontSee($guest->token);
+        $this->get('/vip/'.substr($guest->token, 0, 15))->assertNotFound();
+        $this->post($shortUrl, ['attendance' => 'yes'])->assertRedirect($shortUrl.'#rsvp');
         $this->post(route('vip', $guest->token), ['attendance' => 'no'])->assertStatus(303);
         $this->assertDatabaseHas('vip_guests', ['id' => $guest->id, 'attendance' => 'yes']);
         $this->assertDatabaseCount('rsvps', 0);
