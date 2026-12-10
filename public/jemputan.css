@@ -97,3 +97,10 @@ body:has(#envelope[open]) { overflow: hidden; }
     #envelope[open] .stationery { animation: open-stationery .45s ease-out both; }
     @keyframes open-stationery { from { opacity: .3; transform: translateY(.6rem); } }
 }
+
+.tropical-form {
+    background: linear-gradient(90deg, rgba(255,252,244,.98) 30%, rgba(255,252,244,.91) 75%), url("botanical.webp") center/cover;
+    border-top: 4px solid #648164;
+}
+.tropical-form input[readonly] { background: #f1f4eb; }
+.panel summary { cursor: pointer; }

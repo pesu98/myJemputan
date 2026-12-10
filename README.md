@@ -25,27 +25,15 @@ php artisan jemputan:account pic pic@example.test --department=17
 php artisan serve --host=127.0.0.1
 ```
 
-Gantikan e-mel contoh dan ID jabatan dengan butiran sebenar yang sesuai. Arahan akan meminta kata laluan. Buka `http://127.0.0.1:8000/urus` untuk log masuk. Papan pemuka memaparkan pautan kad dan butang WhatsApp bagi setiap jabatan yang boleh diurus. Mulakan dengan pautan “Buka kad” untuk ujian tempatan.
+Gantikan e-mel contoh dan ID jabatan dengan butiran sebenar yang sesuai. Arahan akan meminta kata laluan. Buka `http://127.0.0.1:8000/urus` untuk log masuk. Pautan bersama untuk semua jabatan ialah `/jemputan`. Papan pemuka admin turut memaparkan tujuh pautan VIP peribadi dan QR daftar hadir.
 
-## Aliran RSVP
+## Aliran majlis
 
-- Pautan jemputan berasingan menggunakan token rawak 192 bit. Satu nombor staf hanya boleh menghasilkan satu respons di seluruh acara, termasuk melalui pautan jabatan lain.
-- Jika direktori kosong dan `STAFF_DIRECTORY_REQUIRED=false`, nombor staf dan nama dihantar untuk semakan PIC. Jika direktori tersedia, nombor mesti sepadan dengan jabatan dan staf mesti mengesahkan melalui e-mel rasmi. Hantar semula borang untuk menerima pautan baharu jika respons asal masih belum disahkan. Respons asal dikekalkan.
-- Pengesahan menggunakan pautan bertandatangan yang sah selama 24 jam. Halaman pautan memerlukan staf menekan butang pengesahan. RSVP ditutup pada waktu mula majlis.
-- PIC hanya boleh melihat dan memutuskan respons jabatan sendiri. Kelulusan mengunci rekod jabatan dalam transaksi MySQL sebelum menyemak kuota. Menolak atau membuka semula kelulusan mengosongkan tempat. Pentadbir mengurus semua jabatan dan boleh mengeksport respons dalam CSV.
-- Staf mendapatkan keputusan dan meminta pindaan melalui PIC. Pendaftaran di pintu menggunakan QR belum disertakan.
-
-### Direktori dan e-mel
-
-Sediakan fail CSV UTF-8 daripada direktori MBIP dengan tajuk berikut. Fail disimpan di luar folder `public`.
-
-```csv
-staff_no,department_id,name,email
-```
-
-Jalankan `php artisan jemputan:import-staff path/to/staff.csv` sebelum berkongsi pautan. Import menambah rekod baharu dan membatalkan keseluruhan fail jika terdapat rekod tidak sah atau berulang. Gunakan `php artisan jemputan:departments` untuk memadankan ID. Jika identiti staf wajib disahkan, tetapkan `STAFF_DIRECTORY_REQUIRED=true` supaya borang menolak padanan yang tiada walaupun direktori belum diisi.
-
-Tetapkan `MAIL_MAILER=smtp` dan nilai `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME` serta `MAIL_FROM_ADDRESS` mengikut pelayan e-mel yang diluluskan. Mod `log` untuk ujian tempatan menggunakan `storage/logs/laravel.log`. Uji penghantaran e-mel rasmi dan pautan bertandatangan sebelum edaran.
+- Tetapkan `MYSTAFF_API_KEY` dalam `.env` pelayan dan benarkan IP keluar pelayan di MyStaff. Semakan nombor pekerja dibuat di pelayan menggunakan header `X-API-Key`. Nama dan jabatan/bahagian/unit dipadankan dengan 23 peruntukan kuota. Semakan yang gagal tidak memperuntukkan tempat.
+- Pilihan Hadir mengisi satu tempat serta-merta jika ada baki. Tidak Hadir tidak mengambil tempat. Nombor pekerja hanya boleh didaftarkan sekali. Urus setia boleh mengurus pindaan dalam papan pemuka. Pautan jabatan lama membawa ke pautan bersama.
+- VIP menggunakan pautan peribadi untuk memberi maklum balas. Tempat VIP dikira berasingan daripada kuota staf.
+- Paparkan kod QR daripada papan pemuka admin di pintu masuk. Gunakan alamat HTTPS yang boleh dicapai oleh telefon staf. Pada 15 Disember 2026 (waktu Malaysia), staf yang mempunyai tempat disahkan boleh mengimbas dan merekod kehadiran sekali.
+- Pentadbir boleh memuat turun laporan PDF untuk melihat RSVP VIP, keputusan staf dan masa daftar hadir sebenar. Panel kuota awam menyegar setiap 15 saat semasa dibuka.
 
 ## Penyediaan pelayan
 
@@ -59,7 +47,7 @@ cd myJemputan
 cp .env.example .env
 ```
 
-Sediakan pangkalan data khusus dan pengguna MySQL untuk aplikasi. Edit `.env` dengan kelayakan MySQL, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` berawalan HTTPS dan `SESSION_SECURE_COOKIE=true`. Sediakan SMTP jika menggunakan direktori staf. Pastikan pengguna yang menjalankan PHP boleh menulis ke `storage/` dan `bootstrap/cache/`.
+Sediakan pangkalan data khusus dan pengguna MySQL untuk aplikasi. Edit `.env` dengan kelayakan MySQL, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` berawalan HTTPS dan `SESSION_SECURE_COOKIE=true`. Tetapkan MYSTAFF_API_KEY dan benarkan IP keluar pelayan dalam MyStaff. Pastikan pengguna yang menjalankan PHP boleh menulis ke `storage/` dan `bootstrap/cache/`.
 
 ```sh
 composer install --no-dev --optimize-autoloader
@@ -70,7 +58,7 @@ php artisan jemputan:departments
 php artisan optimize
 ```
 
-Jana `APP_KEY` sekali semasa pemasangan pertama. Simpan sandaran kunci dan pangkalan data. Jalankan `php artisan jemputan:account admin EMAIL` dengan alamat pentadbir sebenar. Untuk PIC, gunakan `php artisan jemputan:account pic EMAIL --department=ID`. Import direktori staf sebelum edaran jika pengesahan e-mel digunakan.
+Jana `APP_KEY` sekali semasa pemasangan pertama. Simpan sandaran kunci dan pangkalan data. Jalankan `php artisan jemputan:account admin EMAIL` dengan alamat pentadbir sebenar. Untuk PIC, gunakan `php artisan jemputan:account pic EMAIL --department=ID`.
 
 Halakan akar dokumen hos HTTPS ke subdirektori `public/`. Untuk Apache, aktifkan `mod_rewrite` dan benarkan peraturan dalam `public/.htaccess`. Untuk Nginx, gunakan `try_files $uri $uri/ /index.php?$query_string;` dalam `location /` serta konfigurasi PHP-FPM pelayan. Jika melalui proksi, pastikan Laravel menerima skema HTTPS dan nama hos yang betul.
 
@@ -87,7 +75,7 @@ php artisan migrate --seed --force
 php artisan optimize
 ```
 
-Pratonton WhatsApp memerlukan URL kad dan imej HTTPS yang boleh dicapai oleh perayap WhatsApp. Pautan intranet atau localhost masih boleh diuji dalam pelayar yang mempunyai akses. Uji pratonton sebenar hanya selepas hos yang sesuai diluluskan dan boleh dicapai. Pautan jabatan boleh dikongsi semula oleh penerima, jadi urus pengesahan staf melalui direktori rasmi atau semakan PIC.
+Pratonton WhatsApp memerlukan URL kad dan imej HTTPS yang boleh dicapai oleh perayap WhatsApp. Pautan intranet atau localhost masih boleh diuji dalam pelayar yang mempunyai akses. Uji pratonton sebenar hanya selepas hos yang sesuai diluluskan dan boleh dicapai.
 
 ## Ujian
 

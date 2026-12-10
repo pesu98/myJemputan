@@ -1,8 +1,8 @@
 @extends('layout')
 @section('title', config('invitation.title').' | myJemputan MBIP')
 @php
-    $url = route('invitation', ['token' => $department->token]);
-    $description = $department->name.' · 15 Disember 2026 · 7.30 malam · '.config('invitation.venue');
+    $url = $vip ? route('vip', $vip->token) : route('shared');
+    $description = 'Jemputan MBIP · 15 Disember 2026 · 7.30 malam · '.config('invitation.venue');
     $share = 'https://wa.me/?text='.rawurlencode(config('invitation.title')."\n".$description."\n".$url);
     $closed = now()->greaterThanOrEqualTo(config('invitation.starts_at'));
 @endphp
@@ -28,7 +28,7 @@
                 <div class="envelope-flap"></div>
                 <img src="{{ asset('mbip.png') }}" alt="" width="60" height="57">
             </div>
-            <p class="recipient"><span>Khas buat warga</span>{{ $department->name }}</p>
+            <p class="recipient"><span>Khas buat</span>{{ $vip->name ?? "Warga MBIP" }}</p>
             <form method="dialog"><button class="open-invite" autofocus>Buka jemputan <span aria-hidden="true">&#8599;</span></button></form>
         </div>
     </dialog>
@@ -39,10 +39,11 @@
             <img class="crest" src="{{ asset('mbip.png') }}" width="80" height="76" alt="Jata Majlis Bandaraya Iskandar Puteri">
             <p class="eyebrow">Majlis Bandaraya Iskandar Puteri</p>
             <div class="flourish" aria-hidden="true">✦</div>
-            <p class="invited">Sukacitanya menjemput warga</p>
-            <p class="department">{{ $department->name }}</p>
+            <p class="invited">Sukacitanya menjemput YB Dato’/ YBhg. Datuk/ Datin/ Tuan/ Puan</p>
+            <p class="department">{{ $vip->name ?? "Warga MBIP" }} @if($vip)<small class="d-block">{{ $vip->role }}</small>@endif</p>
             <h1>Malam Sanjungan Budi,<br><em>Sejambak Bakti</em></h1>
-            <p class="event-date"><time datetime="{{ config('invitation.starts_at') }}">Selasa, 15 Disember 2026 · 7.30 malam</time><br>{{ config('invitation.venue') }}</p>
+            <p class="event-date">5 Rejab 1448 Hijrah<br><time datetime="{{ config('invitation.starts_at') }}">Selasa, 15 Disember 2026 · 7.30 malam</time><br><a href="#lokasi">{{ config('invitation.venue') }}</a></p>
+            <a class="d-block mb-2" href="#aturcara">Lihat aturcara majlis</a>
             <a href="#rsvp" class="btn btn-emerald px-4">{{ $closed ? 'Lihat status RSVP' : 'Jawab jemputan' }}</a>
         </div>
     </section>
@@ -56,12 +57,26 @@
                 @endforeach
             </div>
         </div>
-        <div class="event-facts" id="lokasi">
+        <div class="event-facts">
             <div><span class="eyebrow">Tema pakaian</span><strong>{{ config('invitation.theme') }}</strong></div>
-            <div><span class="eyebrow">Kuota jabatan</span><strong>{{ $department->quota }} orang</strong></div>
-            <a href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode(config('invitation.venue')) }}" rel="noreferrer">Lihat lokasi ↗</a>
+            <button type="button" id="music-toggle" class="btn btn-outline-success btn-sm" aria-pressed="false">Mainkan muzik</button>
         </div>
-        <details class="panel mt-4">
+        <details id="lokasi" class="panel mt-4">
+            <summary>Lokasi majlis</summary>
+            @php($place = rawurlencode(config('invitation.venue').' Iskandar Puteri Johor'))
+            <p class="mt-3">{{ config('invitation.venue') }}</p>
+            <iframe title="Peta lokasi majlis" data-src="https://maps.google.com/maps?q={{ $place }}&amp;output=embed" referrerpolicy="no-referrer" style="width:100%;height:250px;border:0"></iframe>
+            <div class="d-flex gap-3 mt-2"><a href="https://www.google.com/maps/search/?api=1&amp;query={{ $place }}" rel="noreferrer">Google Maps ↗</a>
+            <a href="https://www.waze.com/ul?q={{ $place }}&amp;navigate=yes" rel="noreferrer">Waze ↗</a></div>
+        </details>
+        @unless($vip)
+        <details id="kuota" class="panel mt-4" data-url="{{ route('quotas') }}">
+            <summary>Kuota semasa setiap jabatan</summary>
+            <p class="quota-status mt-3" role="status"></p>
+            <table class="table"><thead><tr><th>Jabatan</th><th>Diisi</th><th>Kuota</th><th>Baki</th></tr></thead><tbody></tbody></table>
+        </details>
+        @endunless
+        <details class="panel mt-4" id="aturcara">
             <summary>Atur cara majlis</summary>
             <dl class="programme mb-0 mt-3">
                 @foreach(config('invitation.programme') as $time => $item)
@@ -69,29 +84,29 @@
                 @endforeach
             </dl>
         </details>
-        <section id="rsvp" class="panel mt-4" aria-labelledby="rsvp-heading">
+        <section id="rsvp" class="tropical-form panel mt-4" aria-labelledby="rsvp-heading">
             <h2 id="rsvp-heading">Pengesahan kehadiran</h2>
             @include('feedback')
+            @if(session('show_programme'))<a href="#aturcara">Sila lihat aturcara</a>@endif
             @if($closed)
                 <p class="mb-0">RSVP telah ditutup.</p>
             @else
-                <p>Permohonan tempat tertakluk kepada kelulusan PIC dan kuota jabatan.</p>
-                <form method="post" action="{{ route('rsvp', ['token' => $department->token]) }}#rsvp">
+                @unless($vip)<p>Masukkan nombor pekerja untuk menyemak nama dan kuota jabatan anda.</p>@endunless
+                <form method="post" action="{{ $url }}#rsvp">
                     @csrf
-                    <div class="row g-3">
-                        <div class="col-md-7">
-                            <label for="name" class="form-label">Nama penuh</label>
-                            <input id="name" class="form-control" name="name" autocomplete="name" maxlength="160" required value="{{ old('name') }}">
-                        </div>
-                        <div class="col-md-5">
-                            <label for="staff-no" class="form-label">Nombor staf</label>
-                            <input id="staff-no" class="form-control" name="staff_no" maxlength="32" pattern="[A-Za-z0-9\-]+" required value="{{ old('staff_no') }}">
-                        </div>
+                    @unless($vip)
+                    <label for="staff-no" class="form-label">Nombor pekerja</label>
+                    <input id="staff-no" class="form-control" name="staff_no" maxlength="32" pattern="[A-Za-z0-9\-]+" required value="{{ old('staff_no') }}" data-url="{{ route('lookup') }}">
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6"><label for="staff-name">Nama penuh</label><input id="staff-name" class="form-control" readonly></div>
+                        <div class="col-md-6"><label for="staff-department">Jabatan</label><input id="staff-department" class="form-control" readonly></div>
                     </div>
+                    <p id="staff-message" class="small mt-2" role="status"></p>
+                    @endunless
                     <fieldset class="mt-3">
                         <legend class="form-label fs-6">Kehadiran</legend>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="attendance" id="yes" value="yes" required @checked(old('attendance') === 'yes')><label class="form-check-label" for="yes">Mohon tempat</label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="attendance" id="no" value="no" required @checked(old('attendance') === 'no')><label class="form-check-label" for="no">Tidak dapat hadir</label></div>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="attendance" id="yes" value="yes" required @checked(old('attendance') === 'yes')><label class="form-check-label" for="yes">Hadir</label></div>
+                        <div class="form-check"><input class="form-check-input" type="radio" name="attendance" id="no" value="no" required @checked(old('attendance') === 'no')><label class="form-check-label" for="no">Tidak Hadir</label></div>
                     </fieldset>
                     <button class="btn btn-emerald mt-3">Hantar RSVP</button>
                 </form>
