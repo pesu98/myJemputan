@@ -42,7 +42,7 @@ h1, h2, summary { font-family: Georgia, serif; }
 .event-facts a { margin-left: auto; }
 .panel { background: #fffcf4; border: 1px solid var(--line); border-radius: .75rem; padding: clamp(1rem, 4vw, 1.75rem); }
 .panel summary { cursor: pointer; font-size: 1.35rem; }
-.programme > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .6rem; }
+.programme-text summary { font: inherit; text-decoration: underline; }
 .login-box { max-width: 420px; }
 .table { --bs-table-bg: transparent; --bs-table-color: var(--emerald); }
 #rsvp { scroll-margin-top: 1rem; }

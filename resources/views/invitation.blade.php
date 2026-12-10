@@ -78,11 +78,24 @@
         @endunless
         <details class="panel mt-4" id="aturcara">
             <summary>Atur cara majlis</summary>
-            <dl class="programme mb-0 mt-3">
-                @foreach(config('invitation.programme') as $time => $item)
-                    <div><dt>{{ $time }}</dt><dd>{{ $item }}</dd></div>
-                @endforeach
-            </dl>
+            <a class="d-block mt-3" href="{{ asset('aturcara.webp') }}" aria-label="Besarkan poster atur cara majlis">
+                <img class="w-100 h-auto" src="{{ asset('aturcara.webp') }}" width="1680" height="2152" loading="lazy" alt="Aturcara Malam Sanjungan Budi, Sejambak Bakti">
+            </a>
+            <details class="programme-text mt-3">
+                <summary>Baca versi teks</summary>
+                <table class="table mt-3">
+                    <thead><tr><th scope="col">Masa</th><th scope="col">Keterangan</th></tr></thead>
+                    <tbody>
+                        @foreach(config('invitation.programme') as [$time, $items])
+                            <tr><th scope="row">{{ $time }}</th><td>
+                                @foreach($items as $item)
+                                    <p class="mb-2">{{ $item }}</p>
+                                @endforeach
+                            </td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </details>
         </details>
         <section id="rsvp" class="tropical-form panel mt-4" aria-labelledby="rsvp-heading">
             <h2 id="rsvp-heading">Pengesahan kehadiran</h2>
