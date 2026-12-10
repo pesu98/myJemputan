@@ -5,7 +5,7 @@ return [
     'starts_at' => '2026-12-15T19:30:00+08:00',
     'venue' => 'Rimbunan @ Mall of Medini',
     'theme' => 'Tropical Glamour',
-    'printed_total' => 168,
+    'quota_total' => 160,
     'directory_required' => env('STAFF_DIRECTORY_REQUIRED', false),
     'programme' => [
         '7.30 malam' => 'Ketibaan tetamu jemputan dan ahli-ahli majlis MBIP',

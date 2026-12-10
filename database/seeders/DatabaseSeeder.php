@@ -10,10 +10,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $rows = json_decode(file_get_contents(database_path('data/department-quotas.json')), true, flags: JSON_THROW_ON_ERROR);
-        $printed = config('invitation.printed_total');
+        $expected = config('invitation.quota_total');
         $total = array_sum($rows);
-        if (count($rows) !== 23 || $total !== $printed) {
-            $this->command?->warn("Semak dokumen kuota. Jumlah baris: $total. Jumlah bercetak: $printed.");
+        if (count($rows) !== 23 || $total !== $expected) {
+            $this->command?->warn("Semak peruntukan kuota. Jumlah tempat: $total. Jumlah ditetapkan: $expected.");
         }
 
         DB::transaction(function () use ($rows) {

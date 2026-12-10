@@ -66,8 +66,8 @@
             @php($place = rawurlencode(config('invitation.venue').' Iskandar Puteri Johor'))
             <p class="mt-3">{{ config('invitation.venue') }}</p>
             <iframe title="Peta lokasi majlis" data-src="https://maps.google.com/maps?q={{ $place }}&amp;output=embed" referrerpolicy="no-referrer" style="width:100%;height:250px;border:0"></iframe>
-            <div class="d-flex gap-3 mt-2"><a href="https://www.google.com/maps/search/?api=1&amp;query={{ $place }}" rel="noreferrer">Google Maps ↗</a>
-            <a href="https://www.waze.com/ul?q={{ $place }}&amp;navigate=yes" rel="noreferrer">Waze ↗</a></div>
+            <div class="mt-2"><a href="https://www.google.com/maps/search/?api=1&amp;query={{ $place }}" rel="noreferrer">Google Maps ↗</a>
+            </div>
         </details>
         @unless($vip)
         <details id="kuota" class="panel mt-4" data-url="{{ route('quotas') }}">

@@ -29,7 +29,7 @@ class InvitationTest extends TestCase
         $this->seed();
         $this->assertSame($first->all(), DB::table('departments')->pluck('token', 'name')->all());
         $this->assertSame(23, $first->count());
-        $this->assertSame(168, (int) DB::table('departments')->sum('quota'));
+        $this->assertSame(160, (int) DB::table('departments')->sum('quota'));
         $this->assertDatabaseHas('departments', ['name' => 'Jabatan Teknologi Maklumat', 'quota' => 6]);
     }
 

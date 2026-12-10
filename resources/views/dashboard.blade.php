@@ -13,8 +13,8 @@
         @if($admin)<a class="btn btn-emerald" href="{{ route('report') }}">Muat turun laporan kehadiran (PDF)</a><a class="btn btn-emerald" href="{{ route('export') }}">Eksport semua RSVP (CSV)</a>@endif
     </div>
     @include('feedback')
-    @if($admin && $departments->sum('quota') !== config('invitation.printed_total'))
-        <p class="alert alert-warning">Jumlah kuota dalam sistem {{ $departments->sum('quota') }} berbeza daripada jumlah bercetak {{ config('invitation.printed_total') }}.</p>
+    @if($admin && $departments->sum('quota') !== config('invitation.quota_total'))
+        <p class="alert alert-warning">Jumlah kuota dalam sistem {{ $departments->sum('quota') }} berbeza daripada jumlah kuota yang ditetapkan {{ config('invitation.quota_total') }}.</p>
     @endif
     <section class="panel mb-4">
         <h2 class="h4">Kuota jabatan</h2>

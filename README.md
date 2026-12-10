@@ -4,7 +4,7 @@ Aplikasi Laravel dan MySQL untuk Malam Sanjungan Budi, Sejambak Bakti pada Selas
 
 ## Sumber majlis
 
-- `KUOTA JABATAN FAREWELL DB.docx` membekalkan 23 nama jabatan dan kuota dalam `database/data/department-quotas.json`. Jumlah baris ialah **168**, sama dengan jumlah bercetak. Seeder memberi amaran jika jumlah baris atau bilangan jabatan berbeza daripada dokumen. Papan pemuka pentadbir turut memaparkan amaran jika jumlah dalam pangkalan data berbeza.
+- `KUOTA JABATAN FAREWELL DB.docx` membekalkan 23 nama jabatan dan kuota dalam `database/data/department-quotas.json`. Kuota asal 168 tempat diselaraskan kepada **160 tempat**. Seeder memberi amaran jika jumlah baris atau bilangan jabatan berbeza daripada peruntukan semasa. Papan pemuka pentadbir turut memaparkan amaran jika jumlah dalam pangkalan data berbeza.
 - `JEMPUTAN FAREWELL.pdf` membekalkan butiran acara, ringkasan atur cara, jata lutsinar (403 × 383 piksel) dan latar botani. Jata diekstrak daripada imej dan topeng alfa asal. Pratonton Open Graph menggunakan aset tersebut tanpa nama staf atau tetamu individu.
 
 ## Persediaan tempatan
@@ -25,7 +25,7 @@ php artisan jemputan:account pic pic@example.test --department=17
 php artisan serve --host=127.0.0.1
 ```
 
-Gantikan e-mel contoh dan ID jabatan dengan butiran sebenar yang sesuai. Arahan akan meminta kata laluan. Buka `http://127.0.0.1:8000/urus` untuk log masuk. Pautan bersama untuk semua jabatan ialah `/jemputan`. Papan pemuka admin turut memaparkan tujuh pautan VIP peribadi dan QR daftar hadir.
+Gantikan e-mel contoh dan ID jabatan dengan butiran sebenar yang sesuai. Arahan akan meminta kata laluan. Buka `http://127.0.0.1:8000/urus` untuk log masuk. Pautan bersama untuk semua jabatan ialah `/jemputan`. Papan pemuka admin turut memaparkan pautan peribadi untuk setiap tetamu VIP dan QR daftar hadir.
 
 ## Aliran majlis
 
@@ -62,7 +62,7 @@ Jana `APP_KEY` sekali semasa pemasangan pertama. Simpan sandaran kunci dan pangk
 
 Halakan akar dokumen hos HTTPS ke subdirektori `public/`. Untuk Apache, aktifkan `mod_rewrite` dan benarkan peraturan dalam `public/.htaccess`. Untuk Nginx, gunakan `try_files $uri $uri/ /index.php?$query_string;` dalam `location /` serta konfigurasi PHP-FPM pelayan. Jika melalui proksi, pastikan Laravel menerima skema HTTPS dan nama hos yang betul.
 
-Buka `/up` untuk semakan aplikasi, kemudian log masuk di `/urus`. Semak 23 jabatan dengan 168 tempat, buka satu kad dari papan pemuka dan sahkan alamatnya menggunakan domain pelayan.
+Buka `/up` untuk semakan aplikasi, kemudian log masuk di `/urus`. Semak 23 jabatan dengan 160 tempat, buka satu kad dari papan pemuka dan sahkan alamatnya menggunakan domain pelayan.
 
 ### Kemas kini pemasangan
 
