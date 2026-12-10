@@ -80,9 +80,10 @@ body:has(#envelope[open]) { overflow: hidden; }
 .open-invite { background: #f4e7c8; color: #173f32; font-weight: 600; padding: .72rem 1.5rem; border: 0; border-radius: 2rem; }
 .open-invite span { margin-left: .65rem; }
 .invitation-page { padding-bottom: 4rem; }
-.countdown { text-align: center; margin: 0 auto 2rem; }
+.countdown { text-align: center; margin: 0 auto 1rem; }
+.countdown .eyebrow { margin-bottom: .45rem; }
 .countdown-units { display: flex; justify-content: center; }
-.countdown-units div { padding: 0 clamp(.8rem, 3vw, 1.8rem); border-right: 1px solid var(--line); }
+.countdown-units div { padding: 0 clamp(.4rem, 2vw, 1rem); border-right: 1px solid var(--line); }
 .countdown-units div:last-child { border: 0; }
 .countdown-units strong { display: block; font: 2rem Georgia, serif; font-variant-numeric: tabular-nums; }
 .countdown-units span { font-size: .78rem; }

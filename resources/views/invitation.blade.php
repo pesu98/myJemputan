@@ -43,20 +43,20 @@
             <p class="department">{{ $vip->name ?? "Warga MBIP" }} @if($vip)<small class="d-block">{{ $vip->role }}</small>@endif</p>
             <h1>Malam Sanjungan Budi,<br><em>Sejambak Bakti</em></h1>
             <p class="event-date">5 Rejab 1448 Hijrah<br><time datetime="{{ config('invitation.starts_at') }}">Selasa, 15 Disember 2026 · 7.30 malam</time><br><a href="#lokasi">{{ config('invitation.venue') }}</a></p>
+            <div class="countdown" id="countdown" data-start="{{ config('invitation.starts_at') }}" hidden>
+                <p class="eyebrow">Menjelang majlis</p>
+                <div class="countdown-units" role="timer" aria-live="off">
+                    @foreach(['Hari', 'Jam', 'Minit', 'Saat'] as $unit)
+                        <div><strong data-unit>00</strong><span>{{ $unit }}</span></div>
+                    @endforeach
+                </div>
+            </div>
             <a class="d-block mb-2" href="#aturcara">Lihat aturcara majlis</a>
             <a href="#rsvp" class="btn btn-emerald px-4">{{ $closed ? 'Lihat status RSVP' : 'Jawab jemputan' }}</a>
         </div>
     </section>
 
     <div class="container event-content py-4 py-md-5">
-        <div class="countdown" id="countdown" data-start="{{ config('invitation.starts_at') }}" hidden>
-            <p class="eyebrow">Menjelang majlis</p>
-            <div class="countdown-units" role="timer" aria-live="off">
-                @foreach(['Hari', 'Jam', 'Minit', 'Saat'] as $unit)
-                    <div><strong data-unit>00</strong><span>{{ $unit }}</span></div>
-                @endforeach
-            </div>
-        </div>
         <div class="event-facts">
             <div><span class="eyebrow">Tema pakaian</span><strong>{{ config('invitation.theme') }}</strong></div>
             <button type="button" id="music-toggle" class="btn btn-outline-success btn-sm" aria-pressed="false">Mainkan muzik</button>
